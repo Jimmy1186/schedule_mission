@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+
+option go_package = "kenmec/schedule/protoGen;gen";
+
+package mission_pb;
+
+message Mission {
+  string agv_id = 1;
+  string start_time = 2;
+  string start_node = 3;
+  string end_node = 4;
+  int32 priority = 5;
+}
+
+
+message MissionPayload {
+  repeated Mission missions = 1;
+}
+
+
+message ServerMessage {
+    string request_id = 1;
+    oneof payload {
+    // when request id is 1 
+     MissionPayload missions = 2;
+     // when request id is 2 ,can mean "clear" to clear all schedule, or "stop" to stop send mission to server when reach time 
+     string command = 3;
+    }
+}
+
+message ClientMessage {
+   string request_id = 1;
+    oneof payload {
+     Mission execute_mission = 2;
+     // "0" mean pause
+     // "1" executing
+     string status = 3;
+
+     //剩下要傳的任務
+     MissionPayload  remain_mission = 4;
+
+    }
+}
+
+// bidirectional Streaming
+service ScheduleService {
+  // bidirectional Streaming
+  rpc ScheduleStreaming(stream ClientMessage) returns (stream ServerMessage);
+}
