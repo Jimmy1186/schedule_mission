@@ -19,6 +19,7 @@ type ScheduleManager struct {
 	active bool
 
 	OnStatusUpdate func(active bool, remains []*pb.Mission)
+	OnExecute      func(m *pb.Mission)
 }
 
 func NewScheduleManager() *ScheduleManager {
@@ -88,7 +89,7 @@ func (sm *ScheduleManager) checkAndExecuteTasks() {
 
 	var isNowActive bool
 	var currentRemain []*pb.Mission
-	changed := false
+	// changed := false
 
 	if len(sm.Missions) == 0 {
 		return
@@ -112,10 +113,15 @@ func (sm *ScheduleManager) checkAndExecuteTasks() {
 
 		// 2. 判斷邏輯
 		if taskTimeStr == nowStr {
-			// 時間剛好到這一秒：執行任務
-			fmt.Printf("🚀 [準點執行] AGV: %s, 時間: %s\n", m.AgvId, taskTimeStr)
+
+			// 這邊把任務送到交管執行
+			if sm.OnExecute != nil {
+				fmt.Printf("🚀 [準點執行] AGV: %s, 時間: %s\n", m.AgvId, taskTimeStr)
+				sm.OnExecute(m)
+			}
+
 			executedCount++
-			// go sm.ActualExecute(m) // 實際呼叫執行邏輯
+
 		} else if taskTimeStr < nowStr {
 
 			// 時間已經過去了，不做任何事，也不放回 remainingMissions (等於丟棄)
@@ -128,20 +134,20 @@ func (sm *ScheduleManager) checkAndExecuteTasks() {
 
 	if executedCount > 0 || len(remainingMissions) != len(sm.Missions) {
 		sm.Missions = remainingMissions
-		changed = true
+		//changed = true
 	}
 
 	if len(remainingMissions) == 0 {
 		fmt.Printf("🤟🤟🤟🤟完成所有任務🤟🤟🤟🤟 \n")
 		sm.active = false
-		changed = true
+		//changed = true
 	}
 
 	isNowActive = sm.active
 	currentRemain = sm.Missions
 	sm.mu.Unlock()
 
-	if changed && sm.OnStatusUpdate != nil {
+	if sm.OnStatusUpdate != nil {
 		sm.OnStatusUpdate(isNowActive, currentRemain)
 	}
 }

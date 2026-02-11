@@ -20,7 +20,6 @@ message MissionPayload {
 
 
 message ServerMessage {
-    string request_id = 1;
     oneof payload {
     // when request id is 1 
      MissionPayload missions = 2;
@@ -30,9 +29,7 @@ message ServerMessage {
 }
 
 message ClientMessage {
-   string request_id = 1;
     oneof payload {
-     Mission execute_mission = 2;
      // "0" mean pause
      // "1" executing
      string status = 3;
@@ -40,6 +37,7 @@ message ClientMessage {
      //剩下要傳的任務
      MissionPayload  remain_mission = 4;
 
+     Mission execute_mission = 5; 
     }
 }
 

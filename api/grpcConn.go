@@ -129,7 +129,15 @@ func (g *GRPCClinet) ReceiveMessage() {
 			g.sManager.UpdateMission(m.Missions.Missions)
 
 		case *pb.ServerMessage_Command:
-			log.Printf("⚙️ 收到指令 (Request ID: %s): %s", msg.RequestId, m.Command)
+			switch m.Command {
+			case "pause":
+				g.sManager.Pause()
+			case "resume":
+				g.sManager.Resume()
+			case "clear":
+				g.sManager.ClearMission()
+			}
+			// log.Printf("⚙️ 收到指令 (Request ID: %s): %s", msg.RequestId, m.Command)
 		default:
 			log.Printf("❓ 收到未定義的訊息類型: %T", m)
 		}

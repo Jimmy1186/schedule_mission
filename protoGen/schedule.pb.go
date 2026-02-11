@@ -142,8 +142,7 @@ func (x *MissionPayload) GetMissions() []*Mission {
 }
 
 type ServerMessage struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Payload:
 	//
 	//	*ServerMessage_Missions
@@ -181,13 +180,6 @@ func (x *ServerMessage) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ServerMessage.ProtoReflect.Descriptor instead.
 func (*ServerMessage) Descriptor() ([]byte, []int) {
 	return file_schedule_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *ServerMessage) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
 }
 
 func (x *ServerMessage) GetPayload() isServerMessage_Payload {
@@ -234,13 +226,12 @@ func (*ServerMessage_Missions) isServerMessage_Payload() {}
 func (*ServerMessage_Command) isServerMessage_Payload() {}
 
 type ClientMessage struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Payload:
 	//
-	//	*ClientMessage_ExecuteMission
 	//	*ClientMessage_Status
 	//	*ClientMessage_RemainMission
+	//	*ClientMessage_ExecuteMission
 	Payload       isClientMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -276,25 +267,9 @@ func (*ClientMessage) Descriptor() ([]byte, []int) {
 	return file_schedule_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *ClientMessage) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
 func (x *ClientMessage) GetPayload() isClientMessage_Payload {
 	if x != nil {
 		return x.Payload
-	}
-	return nil
-}
-
-func (x *ClientMessage) GetExecuteMission() *Mission {
-	if x != nil {
-		if x, ok := x.Payload.(*ClientMessage_ExecuteMission); ok {
-			return x.ExecuteMission
-		}
 	}
 	return nil
 }
@@ -317,12 +292,17 @@ func (x *ClientMessage) GetRemainMission() *MissionPayload {
 	return nil
 }
 
-type isClientMessage_Payload interface {
-	isClientMessage_Payload()
+func (x *ClientMessage) GetExecuteMission() *Mission {
+	if x != nil {
+		if x, ok := x.Payload.(*ClientMessage_ExecuteMission); ok {
+			return x.ExecuteMission
+		}
+	}
+	return nil
 }
 
-type ClientMessage_ExecuteMission struct {
-	ExecuteMission *Mission `protobuf:"bytes,2,opt,name=execute_mission,json=executeMission,proto3,oneof"`
+type isClientMessage_Payload interface {
+	isClientMessage_Payload()
 }
 
 type ClientMessage_Status struct {
@@ -336,11 +316,15 @@ type ClientMessage_RemainMission struct {
 	RemainMission *MissionPayload `protobuf:"bytes,4,opt,name=remain_mission,json=remainMission,proto3,oneof"`
 }
 
-func (*ClientMessage_ExecuteMission) isClientMessage_Payload() {}
+type ClientMessage_ExecuteMission struct {
+	ExecuteMission *Mission `protobuf:"bytes,5,opt,name=execute_mission,json=executeMission,proto3,oneof"`
+}
 
 func (*ClientMessage_Status) isClientMessage_Payload() {}
 
 func (*ClientMessage_RemainMission) isClientMessage_Payload() {}
+
+func (*ClientMessage_ExecuteMission) isClientMessage_Payload() {}
 
 var File_schedule_proto protoreflect.FileDescriptor
 
@@ -357,19 +341,15 @@ const file_schedule_proto_rawDesc = "" +
 	"\bend_node\x18\x04 \x01(\tR\aendNode\x12\x1a\n" +
 	"\bpriority\x18\x05 \x01(\x05R\bpriority\"A\n" +
 	"\x0eMissionPayload\x12/\n" +
-	"\bmissions\x18\x01 \x03(\v2\x13.mission_pb.MissionR\bmissions\"\x8f\x01\n" +
-	"\rServerMessage\x12\x1d\n" +
-	"\n" +
-	"request_id\x18\x01 \x01(\tR\trequestId\x128\n" +
+	"\bmissions\x18\x01 \x03(\v2\x13.mission_pb.MissionR\bmissions\"p\n" +
+	"\rServerMessage\x128\n" +
 	"\bmissions\x18\x02 \x01(\v2\x1a.mission_pb.MissionPayloadH\x00R\bmissions\x12\x1a\n" +
 	"\acommand\x18\x03 \x01(\tH\x00R\acommandB\t\n" +
-	"\apayload\"\xd8\x01\n" +
-	"\rClientMessage\x12\x1d\n" +
-	"\n" +
-	"request_id\x18\x01 \x01(\tR\trequestId\x12>\n" +
-	"\x0fexecute_mission\x18\x02 \x01(\v2\x13.mission_pb.MissionH\x00R\x0eexecuteMission\x12\x18\n" +
+	"\apayload\"\xb9\x01\n" +
+	"\rClientMessage\x12\x18\n" +
 	"\x06status\x18\x03 \x01(\tH\x00R\x06status\x12C\n" +
-	"\x0eremain_mission\x18\x04 \x01(\v2\x1a.mission_pb.MissionPayloadH\x00R\rremainMissionB\t\n" +
+	"\x0eremain_mission\x18\x04 \x01(\v2\x1a.mission_pb.MissionPayloadH\x00R\rremainMission\x12>\n" +
+	"\x0fexecute_mission\x18\x05 \x01(\v2\x13.mission_pb.MissionH\x00R\x0eexecuteMissionB\t\n" +
 	"\apayload2`\n" +
 	"\x0fScheduleService\x12M\n" +
 	"\x11ScheduleStreaming\x12\x19.mission_pb.ClientMessage\x1a\x19.mission_pb.ServerMessage(\x010\x01B\x1eZ\x1ckenmec/schedule/protoGen;genb\x06proto3"
@@ -396,8 +376,8 @@ var file_schedule_proto_goTypes = []any{
 var file_schedule_proto_depIdxs = []int32{
 	0, // 0: mission_pb.MissionPayload.missions:type_name -> mission_pb.Mission
 	1, // 1: mission_pb.ServerMessage.missions:type_name -> mission_pb.MissionPayload
-	0, // 2: mission_pb.ClientMessage.execute_mission:type_name -> mission_pb.Mission
-	1, // 3: mission_pb.ClientMessage.remain_mission:type_name -> mission_pb.MissionPayload
+	1, // 2: mission_pb.ClientMessage.remain_mission:type_name -> mission_pb.MissionPayload
+	0, // 3: mission_pb.ClientMessage.execute_mission:type_name -> mission_pb.Mission
 	3, // 4: mission_pb.ScheduleService.ScheduleStreaming:input_type -> mission_pb.ClientMessage
 	2, // 5: mission_pb.ScheduleService.ScheduleStreaming:output_type -> mission_pb.ServerMessage
 	5, // [5:6] is the sub-list for method output_type
@@ -417,9 +397,9 @@ func file_schedule_proto_init() {
 		(*ServerMessage_Command)(nil),
 	}
 	file_schedule_proto_msgTypes[3].OneofWrappers = []any{
-		(*ClientMessage_ExecuteMission)(nil),
 		(*ClientMessage_Status)(nil),
 		(*ClientMessage_RemainMission)(nil),
+		(*ClientMessage_ExecuteMission)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
